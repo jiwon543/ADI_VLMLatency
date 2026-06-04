@@ -1,0 +1,10 @@
+# 런타임 산출물 (측정할 때마다 생성)
+outputs/
+eval/results/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/

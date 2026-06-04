@@ -1,0 +1,11 @@
+transformers>=4.51.1
+accelerate>=1.10.0
+Pillow>=11.0.0
+huggingface_hub[hf_xet]
+opencv-python
+matplotlib
+numpy
+pandas
+tqdm
+safetensors
+torch
