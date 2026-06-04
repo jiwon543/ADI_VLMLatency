@@ -15,6 +15,13 @@
 ## 1. 설치
 
 GPU(CUDA) 있는 머신 권장. 첫 실행 시 Moondream2 가중치를 HuggingFace에서 자동 다운로드한다(수 GB, 수십 초~수 분).
+PyCharm 등 특정 IDE는 필요 없다 — 순수 파이썬 + 터미널로 실행한다.
+
+**우분투 사전 준비** (한 번만):
+```bash
+sudo apt install python3-venv   # venv 패키지 없을 때
+sudo apt install libgl1         # opencv가 libGL 못 찾는다는 에러가 날 때
+```
 
 ```bash
 git clone https://github.com/jiwon543/ADI_VLMLatency.git
