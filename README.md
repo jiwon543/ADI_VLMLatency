@@ -21,6 +21,7 @@ PyCharm 등 특정 IDE는 필요 없다 — 순수 파이썬 + 터미널로 실�
 ```bash
 sudo apt install python3-venv   # venv 패키지 없을 때
 sudo apt install libgl1         # opencv가 libGL 못 찾는다는 에러가 날 때
+sudo apt install libvips42      # pyvips(모델 이미지 크롭) 의존성
 ```
 
 ```bash
@@ -30,6 +31,7 @@ cd ADI_VLMLatency
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+pip install einops              # transformers가 동적으로 요구하는 패키지 (requirements에 미포함)
 ```
 
 > `requirements.txt`의 `torch`는 CPU 빌드가 깔릴 수 있다. CUDA GPU를 쓰려면
@@ -110,6 +112,12 @@ python3 eval/sweep_tokens.py
 cd eval && python3 plot_pareto.py ../outputs/token_sweep/run_*/baseline/cap_*/latency_profile.csv
 # → eval/results/pareto.png
 ```
+
+> **모델 다운로드가 멈추는 경우:** HuggingFace의 xet 전송 프로토콜이 간헐적으로 멈출 수 있다.
+> 이 경우 프로세스를 종료하고 환경변수를 추가해 재실행한다.
+> ```bash
+> HF_HUB_DISABLE_XET_DOWNLOAD=1 python3 eval/sweep_tokens.py
+> ```
 
 ---
 
