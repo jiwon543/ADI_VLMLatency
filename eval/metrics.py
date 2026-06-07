@@ -6,7 +6,7 @@ metrics.py — VLM trade-off 평가의 정확도/속도 지표 (표준 라이브
 - parse_mission: vlm_node.py 의 파서 로직을 그대로 미러링 (출처: src/moondream/src/vlm_node.py)
   * vlm_node 는 rospy 를 import 하므로 직접 import 불가 → 로직만 복사.
   * vlm_node.py 의 MISSION_RULES / parse_mission 을 고치면 여기도 맞춰야 함.
-- 3클래스 매핑(cone/obstacle/lane) 및 Acc/Recall/Acc_bal/Acc_w/p95/혼동행렬.
+- 3클래스 매핑(cone/obstacle/crosswalk) 및 Acc/Recall/Acc_bal/Acc_w/p95/혼동행렬.
 
 설계 근거: tradeoff_eval/DESIGN.md, CONCEPT.md
 """
@@ -14,19 +14,23 @@ metrics.py — VLM trade-off 평가의 정확도/속도 지표 (표준 라이브
 from collections import defaultdict
 
 # ── 평가 클래스 (3클래스) ────────────────────────────────────────
-CLASSES = ["cone", "obstacle", "lane"]
+CLASSES = ["cone", "obstacle", "crosswalk"]
 
 # parse_mission 출력(미션) → 평가 클래스. (DESIGN.md §4.2)
-# crosswalk_stop / normal_drive 둘 다 lane(배경)으로 접는다.
+# crosswalk_stop → crosswalk. normal_drive(=fallback)는 어떤 GT와도 안 맞는
+# 별도 라벨로 둔다(예전엔 lane으로 접어 fallback이 공짜 정답이 되던 결함을 제거).
 MISSION_TO_CLASS = {
     "obstacle_stop":  "obstacle",
     "cone_avoidance": "cone",
-    "crosswalk_stop": "lane",
-    "normal_drive":   "lane",
+    "crosswalk_stop": "crosswalk",
+    "normal_drive":   "normal_drive",
 }
 
+# 예측에만 나타날 수 있는(GT 아님) 라벨. 혼동행렬 열에 포함.
+PRED_ONLY = ["normal_drive"]
+
 # 안전 가중치 (놓치면 위험한 순). DESIGN.md §4.3
-SAFETY_WEIGHTS = {"obstacle": 3.0, "cone": 2.0, "lane": 1.0}
+SAFETY_WEIGHTS = {"obstacle": 3.0, "cone": 2.0, "crosswalk": 1.0}
 
 
 # ── 파서 (vlm_node.py 미러) ──────────────────────────────────────
@@ -126,8 +130,9 @@ def weighted_accuracy(items, weights=None):
 
 
 def confusion(items):
-    """3x3 혼동행렬: mat[gt][pred] = count."""
-    mat = {g: {p: 0 for p in CLASSES} for g in CLASSES}
+    """혼동행렬: mat[gt][pred] = count. 열엔 GT 클래스 + 예측전용 라벨(normal_drive)."""
+    cols = CLASSES + PRED_ONLY
+    mat = {g: {p: 0 for p in cols} for g in CLASSES}
     for gt, pred in items:
         mat[gt][pred] += 1
     return mat

@@ -52,7 +52,7 @@ rosbag에서 0.5s 간격으로 추출한 전방 카메라 프레임. 클래스�
 | 폴더 | 의미 | 장수 |
 |---|---|---|
 | `frames/cone/` | 콘 구간 | 30 |
-| `frames/lane/` | 빈 차선(배경) | 30 |
+| `frames/crosswalk/` | 횡단보도 구간 | 30 |
 | `frames/obstacle/` | 전방 장애물 | 30 |
 | `frames/test*.jpg` | 단일 이미지 스모크용 | 3 |
 
@@ -124,10 +124,10 @@ cd eval && python3 plot_pareto.py ../outputs/token_sweep/run_*/baseline/cap_*/la
 ## 4. 지표 정의 (`eval/metrics.py`)
 
 - **지연시간 축** — `L_p95`(주 지표), mean, max. encode/decode 분리값 포함.
-- **정확도 축** — 3클래스(cone/obstacle/lane). VLM 원문을 `vlm_node.py`와 동일한 키워드 파서로
-  미션→클래스 매핑 후 채점.
+- **정확도 축** — 3클래스(cone/obstacle/crosswalk). VLM 원문을 `vlm_node.py`와 동일한 키워드 파서로
+  미션→클래스 매핑 후 채점. `normal_drive`(fallback)는 어떤 GT와도 안 맞는 별도 라벨(오답 처리).
   - `Acc_bal`(주 지표): 클래스별 recall 평균(클래스 불균형 보정).
-  - `Acc_w`: 안전 가중(obstacle 3 / cone 2 / lane 1) recall.
+  - `Acc_w`: 안전 가중(obstacle 3 / cone 2 / crosswalk 1) recall.
 
 > `metrics.py`의 `MISSION_RULES`는 `adi_ws/src/moondream/src/vlm_node.py`의 파서를 미러링한 것.
 > 운영 파서를 바꾸면 여기도 맞춰야 수치가 유효하다.
@@ -143,6 +143,6 @@ eval/sweep_tokens.py          max_tokens 스윕 → cap별 CSV
 eval/score_profile.py         CSV 1개 → 곡선 점 1개 (채점)
 eval/metrics.py               정확도/지연시간 지표 (vlm_node 파서 미러)
 eval/plot_pareto.py           점들 → curve_points.csv + pareto.png
-frames/                       평가 데이터셋 (cone/lane/obstacle)
+frames/                       평가 데이터셋 (cone/crosswalk/obstacle)
 outputs/                      런타임 산출물 (gitignore)
 ```

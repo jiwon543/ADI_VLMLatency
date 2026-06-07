@@ -49,7 +49,7 @@ PROMPTS = {
                "Answer with one word: cone, obstacle, or clear."),
 }
 
-CLASS_FOLDERS = ["cone", "obstacle", "lane"]
+CLASS_FOLDERS = ["cone", "obstacle", "crosswalk"]
 SAMPLES_PER_CLASS = None          # None=전체
 REPEAT_PER_CAP = 1                # 정확도 결정적 → 1. 속도 분포는 이미지들로 확보
 WARMUP_COUNT = 3

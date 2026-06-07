@@ -55,7 +55,7 @@ REPEAT_PER_IMAGE = 5
 SAMPLES_PER_CLASS = None
 RANDOM_SEED = 42
 
-CLASS_FOLDERS = ["cone", "lane", "obstacle"]
+CLASS_FOLDERS = ["cone", "crosswalk", "obstacle"]
 
 # encode/decode 분리 측정엔 필수
 SYNC_CUDA = True

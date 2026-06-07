@@ -89,10 +89,11 @@ def print_point(s):
         r = s["recall"][c]
         print(f"    {c:9s}: {'   -' if r is None else f'{r*100:5.1f}%'}")
     print(f"  혼동행렬 (행=GT, 열=pred):")
-    header = "          " + "".join(f"{c:>9s}" for c in metrics.CLASSES)
+    cols = metrics.CLASSES + metrics.PRED_ONLY
+    header = "          " + "".join(f"{c:>11s}" for c in cols)
     print(header)
     for g in metrics.CLASSES:
-        cells = "".join(f"{s['confusion'][g][p]:9d}" for p in metrics.CLASSES)
+        cells = "".join(f"{s['confusion'][g][p]:11d}" for p in cols)
         print(f"    {g:7s}{cells}")
     print("-" * 68)
     print("[속도 축]")
